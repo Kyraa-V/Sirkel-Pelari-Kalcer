@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="id"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Lari Rel Kilat</title>
+<title>Sirkel Pelari Kalcer</title>
 <meta name="claude:search" content="Game lari tanpa henti tiga jalur di rel kereta sambil dikejar polisi dan anjing, mirip genre endless runner. Pemain mengumpulkan koin, memakai jetpack, sepatu lompat, bintang pengganda skor dan skateboard, mengganti karakter, meng-upgrade booster, serta mengejar top skor.">
 <style>
 :root{box-sizing:border-box;--bg:#fff8e8;--tx:#1d2350;--card:#fff;--line:#d9d3f0;color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -32,7 +32,7 @@ nav{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}nav button{padding:6px 9px
 <div id="app"><canvas id="gl"></canvas><canvas id="c" aria-label="Arena permainan"></canvas>
 <div id="hud" hidden><button id="board">🛹 Papan</button><button id="pause">⏸</button></div>
 <div id="menu"></div>
-<div id="load"><div id="kartu"><h2>Sirkel Pelari Kalcer</h2><div id="rel"><span id="kereta">🚆</span></div><div id="persen">Memuat 0%</div></div></div></div>
+<div id="load"><div id="kartu"><h2>Pelari Kalcer</h2><div id="rel"><span id="kereta">🚆</span></div><div id="persen">Memuat 0%</div></div></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const CH=[['Feli',0,'#e8447a','#2b3a8c','#f6d3bd','#3a2318'],['Kila',1500,'#12a89d','#5b2a86','#f6d3bd','#15100e'],['Elsa',3000,'#4aa8e8','#2d4a7a','#f6d3bd','#f4d570'],['Ainun',5000,'#ff8a1f','#333333','#f6d3bd','#800020']];
@@ -62,8 +62,8 @@ function spawn(z){
    if(t!='train'){O.push({t,l,z,len:20});continue}
    if(Math.random()<.35){O.push({t,l,z,len:450,c:col()});long=Math.max(long,100);continue}
    O.push({t,l,z,ramp:300,len:750,c:col()});roof(l,z+340);
-   let a=z+910;for(let c=rnd(2);c>=0;c--){O.push({t,l,z:a,len:450,c:col()});roof(l,a+40);a+=610}
-   long=Math.max(long,a-160-z-400)}
+   let a=z+1050;for(let c=rnd(2);c>=0;c--){O.push({t,l,z:a,len:450,c:col()});roof(l,a+40);a+=750}
+   long=Math.max(long,a-300-z-400)}
   else if(l==safe)for(let i=0;i<5;i++)O.push({t:'coin',l,z:z+i*90,h:50,len:0});
  }
  if(Math.random()<.3&&!(k>1&&safe==ml))O.push({t:['jet','shoe','star'][rnd(3)],l:safe,z:z+560,h:50,len:0});
@@ -85,7 +85,7 @@ function step(dt){
  if(P.board){P.board=Math.max(0,P.board-dt)}P.cd=Math.max(0,P.cd-dt);P.safe=Math.max(0,P.safe-dt);P.roll=Math.max(0,P.roll-dt);
  P.x+=(P.l-P.x)*Math.min(1,dt*14);
  for(const o of O)o.z-=o.mv?d*1.5:d;
- P.floor=0;for(const o of O)if(o.t=='train'&&Math.abs(P.x-o.l)<.5&&o.z<=30&&o.z+o.len>=-30&&P.y>=rampH(o)-(o.ramp?45:20))P.floor=Math.max(P.floor,rampH(o));
+ P.floor=0;for(const o of O)if(o.t=='train'&&Math.abs(P.x-o.l)<.5&&o.z<=(o.ramp?30:0)&&o.z+o.len>=0&&P.y>=rampH(o)-(o.ramp?45:20))P.floor=Math.max(P.floor,rampH(o));
  for(const o of O)if((o.t=='low'||o.t=='high')&&Math.abs(P.x-o.l)<.5&&o.z<=40&&o.z+o.len>=-40){const top=o.t=='low'?60:135;if(P.y>=top-(o.t=='low'?35:40))P.floor=Math.max(P.floor,top)}
  if(P.t.jet){P.y+=(260-P.y)*Math.min(1,dt*5);P.vy=0;P.safe=1.2;
   if(!O.some(o=>o.air&&o.z>1700))O.push({t:'coin',air:1,l:rnd(3)-1,z:2200,h:260,len:0})}
@@ -277,8 +277,8 @@ function show(){
  if(state=='dead'){menu.innerHTML=`<h1>Tertangkap!</h1><p>Skor ${Math.floor(score)}<br>Koinmu 🪙 ${S.coin}</p><button id="play" data-a="revive" ${S.coin<price()?'disabled':''}>Hidupkan lagi (🪙 ${price()})</button>${S.coin<price()?'<p>Koin belum cukup.</p>':''}<p><button data-a="end">Selesai</button></p>`;return}
  if(state=='pause'){menu.innerHTML='<h1>Jeda</h1><button id="play" data-a="resume">Lanjutkan</button>';return}
  const row=(a,b,label,dis,on,col)=>`<div class="row">${col?`<i class="sw" style="background:${col}"></i>`:''}<span>${a}</span><button data-a="${b}" ${dis?'disabled':''} class="${on?'on':''}">${label}</button></div>`;
- let h=`<h1>FAKE</h1><b>🪙 ${S.coin} koin</b><nav>`+[['main','Main'],['ch','Karakter'],['bd','Skateboard'],['up','Upgrade'],['mp','Map'],['top','Top skor']].map(([k,n])=>`<button data-a="tab:${k}" class="${tab==k?'on':''}">${n}</button>`).join('')+'</nav>';
- if(tab=='main')h+=`<p><b>${note}</b></p><p>SIRKEL AING KUMAHA AING</p><button id="play" data-a="play">Mulai lari</button><p><button data-a="hd">Grafis: ${S.hd?'HD':'Ringan'}</button></p>`;
+ let h=`<h1>Pelari Kalcer</h1><b>🪙 ${S.coin} koin</b><nav>`+[['main','Main'],['ch','Karakter'],['bd','Skateboard'],['up','Upgrade'],['mp','Map'],['top','Top skor']].map(([k,n])=>`<button data-a="tab:${k}" class="${tab==k?'on':''}">${n}</button>`).join('')+'</nav>';
+ if(tab=='main')h+=`<p><b>${note}</b></p><p>mengkisahkan sirkel yang dikejar polisi karna suatu kasus.</p><button id="play" data-a="play">Mulai lari</button><p><button data-a="hd">Grafis: ${S.hd?'HD':'Ringan'}</button></p>`;
  if(tab=='ch'||tab=='bd'){const L=tab=='ch'?CH:BD,own=tab=='ch'?S.own:S.ob;
   h+=L.map((c,i)=>{const has=own.includes(i),on=S[tab]==i;return row(`<b>${c[0]}</b>${tab=='bd'?` (tahan ${c[3]} detik)`:''}`,`${tab}:${i}`,on?'Dipakai':has?'Pakai':'🪙 '+c[1],!has&&S.coin<c[1],on,c[2])}).join('')}
  if(tab=='mp')h+=MP.map((m,i)=>row(`<b>${m[0]}</b>`,'mp:'+i,S.mp==i?'Dipakai':'Pakai',false,S.mp==i,m[2])).join('');
